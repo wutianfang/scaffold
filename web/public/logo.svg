@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>绿色脚手架</title>
+  <rect id="background" width="1024" height="1024" fill="#FFFFFF"/>
+  <g id="scaffold">
+    <path id="braces" fill="#00BE54" d="M268 338 512 524 756 338V408L559 561 756 713V787L512 598 268 787V713L465 561 268 408Z"/>
+    <g id="posts" fill="#019F3A">
+      <path id="left" d="M176 320H272V798Q272 833 237 833H211Q176 833 176 798Z"/>
+      <path id="right" d="M752 320H848V798Q848 833 813 833H787Q752 833 752 798Z"/>
+    </g>
+    <rect id="platform" x="104" y="249" width="816" height="94" rx="47" fill="#5EF684"/>
+  </g>
+</svg>

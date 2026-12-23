@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<base href="../docs/prototype/">
+<title>抽屉打开时背景应保持不动</title>
+<link rel="stylesheet" href="style.css">
+<div id="preview"></div>
+<div id="app">
+  <aside id="sidebar"></aside>
+  <main id="main"></main>
+  <div id="overlay"></div>
+  <div id="notice"></div>
+</div>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script>
+// Open this file in a desktop browser. Sample before the animation can hide a focus scroll.
+function checkDrawer(name, selector) {
+  const opener = document.querySelector(selector)
+  opener.focus({preventScroll:true})
+  const left = () => main.getBoundingClientRect().left
+  const start = left()
+  opener.click()
+  const drawer = document.querySelector('.drawer')
+  const offsets = [left() - start]
+  const focused = drawer.contains(document.activeElement)
+  for (const animation of drawer.getAnimations()) {
+    animation.pause()
+    const duration = animation.effect.getTiming().duration
+    for (const fraction of [0.25, 0.5, 1]) {
+      animation.currentTime = duration * fraction
+      offsets.push(left() - start)
+    }
+  }
+  drawer.querySelector('[data-act="close"]').click()
+  offsets.push(left() - start)
+  const pass = focused && document.activeElement === opener && offsets.every(x => x === 0)
+  return (pass ? 'PASS ' : 'FAIL ') + name + ' dx=' + offsets.join(',')
+}
+
+window.addEventListener('load', () => {
+  const results = []
+  for (const layout of ['desktop','mobile']) {
+    if (layout === 'mobile') document.querySelector('[data-act="mobile"]').click()
+    for (const page of ['todo','projects','gym']) {
+      document.querySelector('[data-act="go:'+page+'"]').click()
+      const entries = page === 'gym' ? ['work','exercise','set'] : ['detail']
+      for (const entry of entries) {
+        results.push(checkDrawer(layout+' '+page+' '+entry, 'button[data-act^="'+entry+':"]'))
+      }
+    }
+  }
+  document.body.className = ''
+  document.body.innerHTML = '<pre>' + results.join('\n') + '</pre>'
+})
+</script>

@@ -1,0 +1,28 @@
+# Private imports, application data and backups
+/data/
+/storage/
+/backups/
+
+# SQLite databases and sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Tool caches, builds, local configuration and TLS keys
+node_modules/
+/web/dist/
+/bin/
+/certs/
+*.pem
+*.key
+*.tsbuildinfo
+*.exe
+*.log

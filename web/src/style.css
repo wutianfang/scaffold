@@ -1,0 +1,30 @@
+#app{overflow:clip}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:clip;z-index:5}
+.nav-shade{z-index:5}
+.inside{overscroll-behavior:contain}
+main{min-height:0}
+button:disabled{cursor:not-allowed}
+.gymtools .lit{max-width:70%;overflow:hidden}
+.training .excell,.training .setcell{overflow-wrap:anywhere;white-space:normal}
+.training .excell:first-child{font-weight:500}
+.training .setcell{gap:4px;padding:4px}
+.training .setcell svg{color:var(--blue)}
+.training .whead small{max-width:55%}
+.training .ghead{overflow:hidden}
+.gym-empty,.empty{text-align:center}
+.gym-empty{display:flex;align-items:center;justify-content:center;height:90px;color:var(--muted)}
+.plot-host{height:248px;width:100%}
+.actions .danger{margin-right:auto}
+@container(max-width:720px){
+  #sidebar{padding-top:env(safe-area-inset-top)}
+  main{padding-top:env(safe-area-inset-top)}
+  .layer.drawer,.layer.dialog{padding-top:env(safe-area-inset-top)}
+  .layer input:not([type=checkbox]),.layer select,.layer textarea{font-size:16px}
+  .setrow span{min-width:0}
+  .plot-host{height:220px}
+  .graph{min-width:0}
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .whead .ghead{gap:8px}
+  .actions button{min-width:60px}
+  .gymtools .lit{max-width:80%}
+}

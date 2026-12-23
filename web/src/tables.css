@@ -1,0 +1,23 @@
+/* Each measured row includes its own share of the group frame. */
+.table-body {position:relative}
+.table-segment {position:absolute;inset:0 0 auto}
+.table-segment.first {padding-top:12px}
+.table-segment .block {margin:0;border-block-width:0;border-radius:0}
+.table-segment.first .block {border-top-width:1px;border-radius:8px 8px 0 0}
+.table-segment.last .block {border-bottom-width:1px;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.table-segment:not(.first) .block>.row {border-top:1px solid #e9ebef}
+.table-next {width:100%;margin-top:10px}
+.table .inline {display:flex}
+.table .inline .danger {font-size:13px}
+.table .head>div {white-space:nowrap}
+.column-option {display:flex;align-items:center;gap:5px}
+.column-option label {flex:1}
+.column-option input[type=number] {width:76px;height:32px;margin:0}
+.column-option button {font-size:18px}
+@container (max-width:720px) {
+  .table-segment.first .block {border-top-left-radius:11px;border-top-right-radius:11px}
+  .table-segment.last .block {border-bottom-left-radius:11px;border-bottom-right-radius:11px}
+  .table-segment:not(.first) .card {border-top:1px solid #eef0f3}
+  .column-option .icon {width:38px;height:44px}
+  .column-option {gap:2px;margin-block:6px}
+}

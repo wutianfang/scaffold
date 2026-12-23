@@ -34,6 +34,7 @@ func newHandler(db *sql.DB, now func() time.Time) http.Handler {
 	}
 	a := &api{db: db, now: now, zone: zone}
 	mux := http.NewServeMux()
+	mux.Handle("/mcp", a.mcpHandler())
 	mux.HandleFunc("GET /api/bootstrap", serve(a.bootstrap))
 	mux.HandleFunc("GET /api/items", serve(a.items))
 	mux.HandleFunc("GET /api/items/{id}", serve(a.item))
@@ -135,8 +136,12 @@ func pagination(r *http.Request) (int, int, error) {
 	return limit, offset, nil
 }
 
+type queryer interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+}
+
 // Query results keep the SQL projection's keys and nullable values intact.
-func query(ctx context.Context, db *sql.DB, statement string, args ...any) ([]object, error) {
+func query(ctx context.Context, db queryer, statement string, args ...any) ([]object, error) {
 	rows, err := db.QueryContext(ctx, statement, args...)
 	if err != nil {
 		return nil, err

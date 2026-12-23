@@ -39,3 +39,7 @@ go run ./cmd/server -http= -https 127.0.0.1:8443 -cert certs/server.pem -key cer
 ```
 
 [设计文档和交互原型](docs/README.md) · [数据库迁移](internal/database/migrations/001_initial.sql) · [接口路由](internal/httpapi/api.go)
+
+## Agent 接入
+
+同一个服务在 `/mcp` 提供健身查询、录入与修改。详见 [MCP 配置与工具](docs/06-mcp.md) 和 [健身 Skill](.agents/skills/workout-assistant/SKILL.md)。

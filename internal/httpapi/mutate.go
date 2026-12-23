@@ -207,7 +207,7 @@ func (w write) workout(id int64, f object) (int64, error) {
 			f["name"] = "增肌训练"
 		}
 		itemID, err = w.persist("items", 0, object{
-			"project_id": project, "name": f["name"], "note": f["note"],
+			"actual_minutes": f["actual_minutes"], "project_id": project, "name": f["name"], "note": f["note"],
 			"completed": true, "completed_date": f["training_date"], "planned_date": f["training_date"],
 		})
 		if err != nil {

@@ -11,6 +11,7 @@
 | workout_categories | name TEXT，sort_order INTEGER |
 | workout_exercises | workout_id → workouts，category_id → workout_categories，name TEXT，note TEXT?，sort_order INTEGER |
 | workout_sets | exercise_id → workout_exercises，weight TEXT，reps TEXT?，note TEXT?，sort_order INTEGER |
+| workout_requests | request_id TEXT 唯一，payload_hash TEXT，receipt TEXT（JSON）。v2 新增，用于 MCP 写入重试，详见 [健身 MCP](06-mcp.md) |
 | saved_views | dataset_key TEXT，name TEXT，config_json TEXT，sort_order INTEGER，配置含格式版本号 |
 | app_settings | key TEXT，value_json TEXT。有效 key 唯一，保存特殊项目 ID、显示偏好等 |
 

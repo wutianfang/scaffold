@@ -70,8 +70,9 @@ function App(){
     return ()=>clearTimeout(id)
   },[data?.today])
   useEffect(()=>{document.title=titles[page]+' · 个人助理'},[page])
+  if(!data&&!error)return null
   if(!data)return <div id="app"><div className="empty">
-    {error?<><b>无法读取数据</b><button className="outline" onClick={()=>void refetch()}>重试</button></>:'正在加载…'}
+    <b>无法读取数据</b><button className="outline" onClick={()=>void refetch()}>重试</button>
   </div></div>
   const go=(id:Page)=>{location.hash=id;setPage(id);setNav(false)}
   const openWorkout=(id:number)=>{setGymCalendar(false);target(id);go('gym')}

@@ -17,14 +17,15 @@ button:disabled{cursor:not-allowed}
 .actions .danger{margin-right:auto}
 @container(max-width:720px){
   #sidebar{padding-top:env(safe-area-inset-top)}
-  main{padding-top:env(safe-area-inset-top)}
+  /* An opaque viewport-wide top edge lets iOS identify the fixed header
+     even when the safe-area inset is zero in Home Screen mode. */
+  main{--top-bar:calc(54px + env(safe-area-inset-top,0px));padding-top:var(--top-bar)}
+  main>header{position:fixed;inset:0 0 auto;z-index:2;background:#fff;height:var(--top-bar);padding-top:env(safe-area-inset-top,0px)}
   .layer.drawer,.layer.dialog{padding-top:env(safe-area-inset-top)}
   .layer input:not([type=checkbox]),.layer select,.layer textarea{font-size:16px}
-  .setrow span{min-width:0}
   .plot-host{height:220px}
   .graph{min-width:0}
   .charts{grid-template-columns:minmax(0,1fr)}
-  .whead .ghead{gap:8px}
   .actions button{min-width:60px}
   .gymtools .lit{max-width:80%}
 }

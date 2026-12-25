@@ -1,4 +1,4 @@
-import {useEffect,useState,type FormEvent} from 'react'
+import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 import {api,fmt,Icon,Modal,useApp,type Item} from './shared'
 import WorkoutCalendar from './WorkoutCalendar'
@@ -72,6 +72,55 @@ function Editor({action,close,open,showWorkout}:{action:Edit;close:()=>void;open
   </Modal>
 }
 
+function MobileExercise({exercise:e,workout:w,category,open}:{
+  exercise:Exercise;workout:Workout;category?:string;open:(a:Action)=>void
+}){
+  const {mutate,toast}=useApp()
+  const pending=useRef(false)
+  const [copying,setCopying]=useState(false)
+  const [fresh,highlight]=useState<number>()
+  const actions=useRef<HTMLDivElement>(null)
+  const last=e.sets.at(-1)
+  useEffect(()=>{
+    if(!fresh)return
+    actions.current?.scrollIntoView({block:'nearest'})
+    const timer=window.setTimeout(()=>highlight(undefined),3000)
+    return ()=>clearTimeout(timer)
+  },[fresh])
+
+  async function copyLast(){
+    if(!last||pending.current)return
+    pending.current=true
+    setCopying(true)
+    try{
+      const {id}=await mutate('/exercises/'+e.id+'/sets','POST',{weight:last.weight,reps:last.reps})
+      highlight(id)
+      toast('已复制为第 '+(e.sets.length+1)+' 组',async()=>{
+        try{
+          await mutate('/sets/'+id,'DELETE')
+          highlight(current=>current===id?undefined:current)
+          toast('已撤销复制')
+        }catch{/* mutate reports the error */}
+      })
+    }catch{/* mutate reports the error */}
+    finally{pending.current=false;setCopying(false)}
+  }
+  return <div className="exercise">
+    <button className="exname" onClick={()=>open({kind:'exercise',w,e})}>
+      <b>{e.name}</b><span className="tag c3">{category}</span><span className="push"/><Icon name="right" size={15}/>
+      {e.note&&<small>{e.note}</small>}
+    </button>
+    <div className="setrow sub"><span>重量 kg</span><span>次数</span><span>备注</span></div>
+    {e.sets.map(s=><button className={'setrow'+(s.id===fresh?' fresh':'')} key={s.id} onClick={()=>open({kind:'set',e,s})}>
+      <span>{s.weight}</span><span>{s.reps||'—'}</span><span>{s.note||'—'}{s.id===fresh&&<Icon name="check" size={15}/>}</span>
+    </button>)}
+    <div className="set-actions" ref={actions}>
+      <button className="addrow" onClick={()=>open({kind:'set',e})}><Icon name="plus"/>添加分组</button>
+      <button className="addrow" disabled={!last||copying} onClick={copyLast}><Icon name="copy"/>{copying?'复制中…':'复制上一组'}</button>
+    </div>
+  </div>
+}
+
 function Training({workout:w,open}:{workout:Workout;open:(a:Action)=>void}){
   const {mobile,data}=useApp()
   const [folded,fold]=useState(false)
@@ -89,6 +138,7 @@ function Training({workout:w,open}:{workout:Workout;open:(a:Action)=>void}){
         <Icon name={folded?'right':'down'}/><b>{fmt(w.training_date)}</b>
         {!mobile&&<>{labels.join('、')}<span className="cut">{w.item.note}</span></>}
       </button>
+      {mobile&&<small>{w.exercises.length} 个动作</small>}
       <button className="icon" aria-label="编辑训练" onClick={()=>open({kind:'workout',w})}><Icon name="edit"/></button>
     </div>
     {!folded&&<>
@@ -96,17 +146,11 @@ function Training({workout:w,open}:{workout:Workout;open:(a:Action)=>void}){
         {!mobile&&<div className="exrow head"><span>动作</span><span>分类</span><span>备注</span>
           {slots.map(i=><span key={i}>第 {i+1} 组</span>)}</div>}
         {w.exercises.map(e=>{
+          if(mobile)return <MobileExercise key={e.id} exercise={e} workout={w} category={category(e)} open={open}/>
           const edit=()=>open({kind:'exercise',w,e})
           const set=(s?:SetRow)=>open({kind:'set',e,s})
           const tag=<span className="tag c3">{category(e)}</span>
-          return mobile?<div className="exercise" key={e.id}>
-            <button className="exname" onClick={edit}><b>{e.name}</b>{tag}<small>{e.note}</small></button>
-            <div className="setrow sub"><span>重量 kg</span><span>次数</span><span>备注</span></div>
-            {e.sets.map(s=><button className="setrow" key={s.id} onClick={()=>set(s)}>
-              <span>{s.weight}</span><span>{s.reps||'—'}</span><span>{s.note||'—'}</span>
-            </button>)}
-            <button className="addrow" onClick={()=>set()}><Icon name="plus"/>添加分组</button>
-          </div>:<div className="exrow" key={e.id}>
+          return <div className="exrow" key={e.id}>
             {[e.name,tag,e.note||'—'].map((text,i)=><button key={i} className="excell" onClick={edit}>{text}</button>)}
             {slots.map(i=>{
               const s=e.sets[i]

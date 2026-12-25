@@ -214,11 +214,33 @@ input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
   .actions{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .actions button,.addrow,.checkline,.menuitem{min-height:42px}
   input:not([type=checkbox]),select,textarea{font-size:16px;min-height:44px}
-  .whead{border-bottom:1px solid var(--line)}
-  .exname{width:100%;justify-content:flex-start;white-space:normal;text-align:left;flex-wrap:wrap;padding:12px 14px;background:#f9fafc;border-radius:0}
-  .setrow{width:100%;display:grid;grid-template-columns:28% 28% 1fr;gap:7px;padding:9px 14px;min-height:44px;border-bottom:1px solid #eee;border-radius:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
-  .setrow.sub{font-size:12px;color:var(--muted);min-height:32px;padding:6px 14px}
-  .exercise .addrow{margin-left:6px}
+  .gymview{background:#f3f5f8;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .training.block{background:transparent;border:0;border-radius:0;margin:0;overflow:visible}
+  .training+.training{margin-top:12px;padding-top:3px;border-top:1px solid #dfe4ec}
+  .training .whead{padding:0 1px;gap:5px;min-height:47px}
+  .training .whead .ghead{gap:7px;padding:0 1px;font-size:15px}
+  .training .whead .icon{width:36px;height:36px}
+  .training .matrix{overflow:visible}
+  .exercise,.training .addline{background:white;border:1px solid #e4e7ee;overflow:hidden;border-radius:11px}
+  .exercise+.exercise,.training .matrix:not(:empty)+.addline{margin-top:10px}
+  .exname{width:100%;justify-content:flex-start;white-space:normal;text-align:left;flex-wrap:wrap;padding:10px 14px;border-radius:0;min-height:47px;gap:6px 9px}
+  .exname b{font-size:15px;overflow-wrap:anywhere;max-width:100%}
+  .exname svg{color:#99a3b1}
+  .exname small{flex-basis:100%;overflow-wrap:anywhere}
+  .setrow{width:100%;display:grid;grid-template-columns:32% 25% 43%;gap:0;padding:8px 14px;min-height:44px;border-top:1px solid #edf0f4;border-radius:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .setrow span{min-width:0;padding-right:4px}
+  .setrow.sub{font-size:12px;color:var(--muted);background:#f7f8fa;min-height:32px;padding:5px 14px}
+  .setrow:not(.sub) span:last-child{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#737d8c}
+  .setrow.fresh{background:#ebf3ff;color:#215dc8}
+  .setrow.fresh svg{color:var(--blue)}
+  .set-actions{display:flex;align-items:center;position:relative;border-top:1px solid var(--line);scroll-margin-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .set-actions:before{content:"";position:absolute;width:1px;height:18px;background:var(--line);left:50%;top:calc(50% - 9px)}
+  .set-actions .addrow{flex:1;min-height:46px;font-size:14px;border-radius:0}
+  .training .addline{padding:0}
+  .training .addline .addrow{width:100%;min-height:50px;font-size:15px;font-weight:500}
+  main:has(.gymview)~#notice{bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px;padding:3px 14px}
+  main:has(.gymview)~#notice button{min-height:42px;padding:0 4px}
+  main:has(.gymview)~#notice:not(:has(button)){padding:12px 16px}
   .charts{padding:14px 12px}
   .charts>.date{font-size:12px}
   .graph{padding:14px 10px}

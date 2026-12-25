@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	_ "embed"
@@ -12,6 +13,8 @@ import (
 	"strconv"
 	"time"
 	_ "time/tzdata"
+
+	"github.com/wutianfang/scaffold/internal/httpgzip"
 )
 
 //go:embed priorities.json
@@ -56,7 +59,7 @@ func newHandler(db *sql.DB, now func() time.Time) http.Handler {
 		mux.HandleFunc("DELETE "+path+"/{id}", mutate)
 	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 404, object{"message": "接口不存在", "code": "not_found"})
+		writeJSON(w, r, 404, object{"message": "接口不存在", "code": "not_found"})
 	})
 	return http.NewCrossOriginProtection().Handler(mux)
 }
@@ -80,11 +83,27 @@ var missing = &problem{404, "not_found", "记录不存在或已删除"}
 func invalid(message string) error  { return &problem{422, "invalid", message} }
 func conflict(message string) error { return &problem{409, "conflict", message} }
 
-func writeJSON(w http.ResponseWriter, status int, v any) {
+func writeJSON(w http.ResponseWriter, r *http.Request, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(v); err != nil {
+		slog.Error("encode JSON response", "error", err)
+		http.Error(w, "无法生成响应", http.StatusInternalServerError)
+		return
+	}
+	data := buf.Bytes()
+	if len(data) >= httpgzip.MinSize {
+		w.Header().Add("Vary", "Accept-Encoding")
+		if httpgzip.Accepts(r) {
+			if compressed := httpgzip.Compress(data); compressed != nil {
+				w.Header().Set("Content-Encoding", "gzip")
+				data = compressed
+			}
+		}
+	}
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
+	_, _ = w.Write(data)
 }
 
 func serve(fn endpoint) http.HandlerFunc {
@@ -92,7 +111,7 @@ func serve(fn endpoint) http.HandlerFunc {
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 		result, err := fn(r)
 		if err == nil {
-			writeJSON(w, 200, result)
+			writeJSON(w, r, 200, result)
 			return
 		}
 		var p *problem
@@ -105,7 +124,7 @@ func serve(fn endpoint) http.HandlerFunc {
 			slog.Error("API request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 			p = &problem{500, "internal", "数据库操作失败，请稍后重试"}
 		}
-		writeJSON(w, p.status, object{"message": p.message, "code": p.code})
+		writeJSON(w, r, p.status, object{"message": p.message, "code": p.code})
 	}
 }
 

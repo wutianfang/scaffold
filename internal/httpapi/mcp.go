@@ -55,7 +55,7 @@ func nativeAgent(h http.Handler) http.Handler {
 		from, err := netip.ParseAddrPort(r.RemoteAddr)
 		// Direct native clients only. Never trust forwarded IP headers.
 		if err != nil || !privateAgentIP(from.Addr().Unmap()) || len(r.Header.Values("Origin")) != 0 || r.Header.Get("Sec-Fetch-Site") != "" {
-			writeJSON(w, http.StatusForbidden, object{"code": "forbidden", "message": "仅允许本机或私网原生客户端"})
+			writeJSON(w, r, http.StatusForbidden, object{"code": "forbidden", "message": "仅允许本机或私网原生客户端"})
 			return
 		}
 		if r.URL.Path == "/mcp" {

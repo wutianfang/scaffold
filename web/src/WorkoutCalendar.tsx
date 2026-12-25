@@ -2,12 +2,10 @@ import {useState, type ReactNode} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {api,fmt,Icon,Modal,shift,useApp} from './shared'
 import type {Workout, GymPage} from './Gym'
+import WorkoutPart from './WorkoutPart'
 import './WorkoutCalendar.css'
 
 const weekdays = ['一','二','三','四','五','六','日']
-const labels:Record<string,string> = {
-  练背:'背部', 练胸:'胸部', 练肩:'肩部', 练手臂:'手臂', 练核心:'核心', 练下肢:'下肢', 有氧训练:'有氧'
-}
 
 // Use date-only UTC arithmetic, independent of the browser's time zone and DST.
 function calendar(month:string){
@@ -40,7 +38,7 @@ function Tick(){
 function Parts({names,compact=false}:{names:string[];compact?:boolean}){
   const visible=compact?names.slice(0,2):names
   return <div className="wc-parts">
-    {visible.map(name=><span key={name} className="wc-part" data-part={name}>{labels[name]||name}</span>)}
+    {visible.map(name=><WorkoutPart key={name} name={name} short/>)}
     {visible.length<names.length&&<small>+{names.length-visible.length}</small>}
   </div>
 }

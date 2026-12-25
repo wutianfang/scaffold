@@ -1,0 +1,8 @@
+.workout-part{background:#edf0f4;color:#46505d}
+.workout-part[data-part="练背"]{background:#e4eeff;color:#245ecb}
+.workout-part[data-part="练胸"]{background:#ffe6de;color:#bd4a31}
+.workout-part[data-part="练肩"]{background:#efe7ff;color:#7142bd}
+.workout-part[data-part="练手臂"]{background:#ffe7f1;color:#ae366d}
+.workout-part[data-part="练核心"]{background:#dff4f7;color:#0d7984}
+.workout-part[data-part="练下肢"]{background:#e1f5e9;color:#13774d}
+.workout-part[data-part="有氧训练"]{background:#fff0cc;color:#985f02}

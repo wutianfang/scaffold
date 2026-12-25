@@ -25,14 +25,7 @@ button.wc-day:hover:not(:disabled){background:#f4f8ff}
 .wc-tick{display:flex;align-items:center;justify-content:center;background:#1bb38d;color:white;width:17px;height:17px;border-radius:50%;flex:none}
 .wc-tick svg{stroke-width:3.1}
 .wc-parts{display:flex;flex-wrap:wrap;gap:5px;align-content:start;align-items:center}
-.wc-part{font-size:13px;border-radius:5px;line-height:23px;padding:0 9px;display:inline-block;font-weight:500;background:#edf0f4;overflow-wrap:anywhere}
-.wc-part[data-part="练背"]{background:#e4eeff;color:#245ecb}
-.wc-part[data-part="练胸"]{background:#ffe6de;color:#bd4a31}
-.wc-part[data-part="练肩"]{background:#efe7ff;color:#7142bd}
-.wc-part[data-part="练手臂"]{background:#ffe7f1;color:#ae366d}
-.wc-part[data-part="练核心"]{background:#dff4f7;color:#0d7984}
-.wc-part[data-part="练下肢"]{background:#e1f5e9;color:#13774d}
-.wc-part[data-part="有氧训练"]{background:#fff0cc;color:#985f02}
+.wc-part{font-size:13px;border-radius:5px;line-height:23px;padding:0 9px;display:inline-block;font-weight:500;overflow-wrap:anywhere}
 .wc-detail-date{font-size:17px;gap:8px}
 .wc-session{overflow-wrap:anywhere}
 .wc-session+.wc-session{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}

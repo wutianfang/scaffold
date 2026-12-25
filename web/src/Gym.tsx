@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 import {api,fmt,Icon,Modal,useApp,type Item} from './shared'
 import WorkoutCalendar from './WorkoutCalendar'
+import WorkoutPart from './WorkoutPart'
 import {ItemDetail} from './Tables'
 
 type SetRow={id:number;weight:string;reps:string|null;note:string|null}
@@ -107,7 +108,7 @@ function MobileExercise({exercise:e,workout:w,category,open}:{
   }
   return <div className="exercise">
     <button className="exname" onClick={()=>open({kind:'exercise',w,e})}>
-      <b>{e.name}</b><span className="tag c3">{category}</span><span className="push"/><Icon name="right" size={15}/>
+      <b>{e.name}</b><WorkoutPart name={category}/><span className="push"/><Icon name="right" size={15}/>
       {e.note&&<small>{e.note}</small>}
     </button>
     <div className="setrow sub"><span>重量 kg</span><span>次数</span><span>备注</span></div>
@@ -149,7 +150,7 @@ function Training({workout:w,open}:{workout:Workout;open:(a:Action)=>void}){
           if(mobile)return <MobileExercise key={e.id} exercise={e} workout={w} category={category(e)} open={open}/>
           const edit=()=>open({kind:'exercise',w,e})
           const set=(s?:SetRow)=>open({kind:'set',e,s})
-          const tag=<span className="tag c3">{category(e)}</span>
+          const tag=<WorkoutPart name={category(e)}/>
           return <div className="exrow" key={e.id}>
             {[e.name,tag,e.note||'—'].map((text,i)=><button key={i} className="excell" onClick={edit}>{text}</button>)}
             {slots.map(i=>{

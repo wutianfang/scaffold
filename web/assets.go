@@ -3,7 +3,6 @@ package web
 
 import (
 	"bytes"
-	"compress/gzip"
 	"crypto/sha256"
 	"embed"
 	"fmt"
@@ -11,9 +10,10 @@ import (
 	"mime"
 	"net/http"
 	"path"
-	"strconv"
 	"strings"
 	"time"
+
+	"github.com/wutianfang/scaffold/internal/httpgzip"
 )
 
 //go:embed dist
@@ -31,33 +31,11 @@ func loadAsset(name string) (asset, error) {
 	}
 	ext := path.Ext(name)
 	a := asset{raw: data, mediaType: mime.TypeByExtension(ext), etag: fmt.Sprintf(`W/"%x"`, sha256.Sum256(data))}
-	if ext == ".js" || ext == ".css" || ext == ".html" {
-		var b bytes.Buffer
-		z := gzip.NewWriter(&b)
-		if _, err = z.Write(data); err != nil {
-			return asset{}, err
-		}
-		if err = z.Close(); err != nil {
-			return asset{}, err
-		}
-		a.compressed = b.Bytes()
+	switch ext {
+	case ".js", ".css", ".html", ".svg":
+		a.compressed = httpgzip.Compress(data)
 	}
 	return a, nil
-}
-
-func acceptsGzip(header string) bool {
-	for _, coding := range strings.Split(header, ",") {
-		encoding, params, err := mime.ParseMediaType(coding)
-		if err != nil || encoding != "gzip" {
-			continue
-		}
-		if q, ok := params["q"]; ok {
-			weight, err := strconv.ParseFloat(q, 64)
-			return err == nil && weight > 0 && weight <= 1
-		}
-		return true
-	}
-	return false
 }
 
 func Handler() http.Handler {
@@ -104,7 +82,7 @@ func Handler() http.Handler {
 		data := a.raw
 		if a.compressed != nil {
 			h.Set("Vary", "Accept-Encoding")
-			if acceptsGzip(r.Header.Get("Accept-Encoding")) {
+			if httpgzip.Accepts(r) {
 				data = a.compressed
 				h.Set("Content-Encoding", "gzip")
 			}

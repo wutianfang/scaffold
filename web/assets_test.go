@@ -61,3 +61,23 @@ func TestLaunchCache(t *testing.T) {
 		t.Fatal(missing.Header())
 	}
 }
+
+func TestUncompressedAssets(t *testing.T) {
+	h := Handler()
+	for _, path := range []string{"/logo.svg", "/icon-512.png"} {
+		file, err := assets.ReadFile("dist" + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if path == "/logo.svg" && len(file) >= 1024 {
+			continue
+		} // A larger future logo can use gzip.
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Accept-Encoding", "gzip")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 200 || w.Header().Get("Content-Encoding") != "" || !bytes.Equal(file, w.Body.Bytes()) {
+			t.Fatal(path, w.Header())
+		}
+	}
+}

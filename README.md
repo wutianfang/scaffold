@@ -42,4 +42,4 @@ go run ./cmd/server -http= -https 127.0.0.1:8443 -cert certs/server.pem -key cer
 
 ## Agent 接入
 
-同一个服务在 `/mcp` 提供健身查询、录入与修改。详见 [MCP 配置与工具](docs/06-mcp.md) 和 [健身 Skill](.agents/skills/workout-assistant/SKILL.md)。
+健身查询、录入与修改支持 MCP 和 curl 两种方式。已连接 MCP 时可以直接用工具。没有 MCP 时，[健身 Skill](.agents/skills/workout-assistant/SKILL.md) 可通过脚本访问同一服务。详见 [接入文档](docs/06-mcp.md)。

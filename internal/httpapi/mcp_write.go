@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/wutianfang/scaffold/internal/database"
 )
 
@@ -81,13 +80,13 @@ type change interface {
 
 func (o writeOptions) options() writeOptions { return o }
 
-func writeTool[T change](a *api, s *mcp.Server, name, desc string) {
+func writeTool[T change](a *api, s agentTools, name, desc string) {
 	tool(s, name, desc, false, func(ctx context.Context, in T) (object, error) {
 		return a.applyChange(ctx, name, in)
 	})
 }
 
-func registerWrites(a *api, s *mcp.Server) {
+func registerWrites(a *api, s agentTools) {
 	writeTool[createTraining](a, s, "create_workout", "创建已完成的健身事项和训练。可以一次提交全部动作，或先建空训练。耗时仅手填。")
 	writeTool[appendExercise](a, s, "append_exercise", "向指定训练追加一个动作，可附带多组，返回 exercise_id。")
 	writeTool[appendSets](a, s, "append_sets", "向指定训练中的指定动作追加一组或多组。每个元素仅代表一组。")

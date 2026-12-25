@@ -34,7 +34,7 @@ func newHandler(db *sql.DB, now func() time.Time) http.Handler {
 	}
 	a := &api{db: db, now: now, zone: zone}
 	mux := http.NewServeMux()
-	mux.Handle("/mcp", a.mcpHandler())
+	a.registerAgentTools(mux)
 	mux.HandleFunc("GET /api/bootstrap", serve(a.bootstrap))
 	mux.HandleFunc("GET /api/items", serve(a.items))
 	mux.HandleFunc("GET /api/items/{id}", serve(a.item))

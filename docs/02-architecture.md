@@ -28,7 +28,7 @@
 | GET /api/bootstrap | 项目、分类、视图、优先级、业务日和固定视图计数 |
 | GET /api/items，GET /api/items/{id} | 按视图和条件分页、读取详情 |
 | POST /api/{items,projects,views} | 新增事项、项目或视图 |
-| GET /api/workouts，GET /api/workouts/{id} | 训练列表、单次训练含关联事项和明细 |
+| GET /api/workouts，GET /api/workouts/{id} | 训练列表可按训练月份 `month=YYYY-MM` 查询，单次训练含关联事项和明细 |
 | POST /api/workouts，POST /api/workouts/{id}/exercises，POST /api/exercises/{id}/sets | 新建训练、追加动作和组 |
 | PATCH、DELETE /api/{items,projects,views,workouts,exercises,sets}/{id} | 修改字段和软删除 |
 | GET /api/dashboard/weekly | 正念、冲击两个连续周序列 |

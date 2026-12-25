@@ -1,14 +1,15 @@
 import {useEffect,useState,type FormEvent} from 'react'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 import {api,fmt,Icon,Modal,useApp,type Item} from './shared'
+import WorkoutCalendar from './WorkoutCalendar'
 import {ItemDetail} from './Tables'
 
 type SetRow={id:number;weight:string;reps:string|null;note:string|null}
 type Exercise={id:number;category_id:number;name:string;note:string|null;sets:SetRow[]}
-type Workout={id:number;training_date:string;item:Item;exercises:Exercise[]}
+export type Workout={id:number;training_date:string;item:Item;exercises:Exercise[]}
 type Edit={kind:'workout';w?:Workout}|{kind:'exercise';w:Workout;e?:Exercise}|{kind:'set';e:Exercise;s?:SetRow}
 type Action=Edit|{kind:'item';item:Item}
-type GymPage={rows:Workout[];total:number}
+export type GymPage={rows:Workout[];total:number}
 
 function Editor({action,close,open,showWorkout}:{action:Edit;close:()=>void;open:(a:Action)=>void;showWorkout:(id?:number)=>void}){
   const {data,mutate,toast}=useApp()
@@ -127,16 +128,19 @@ function Training({workout:w,open}:{workout:Workout;open:(a:Action)=>void}){
     </>}
   </section>
 }
-export default function Gym({selected,clear}:{selected?:number;clear:()=>void}){
+export default function Gym({selected,clear,calendar,setCalendar}:{
+  selected?:number;clear:()=>void;calendar:boolean;setCalendar:(value:boolean)=>void
+}){
+  const [month,changeMonth]=useState<string>()
   const {mobile,data}=useApp()
   const [filters,filter]=useState<number[]>([])
   const [show,setShow]=useState(false)
   const [action,edit]=useState<Action>()
   const [created,select]=useState<number>()
   const id=selected||created
-  const single=useQuery({queryKey:['workout',id],queryFn:()=>api<Workout>('/workouts/'+id),enabled:!!id})
+  const single=useQuery({queryKey:['workout',id],queryFn:()=>api<Workout>('/workouts/'+id),enabled:!!id&&!calendar})
   const list=useInfiniteQuery({
-    queryKey:['workouts',filters],enabled:!id,initialPageParam:0,
+    queryKey:['workouts',filters],enabled:!id&&!calendar,initialPageParam:0,
     queryFn:({pageParam})=>api<GymPage>('/workouts?limit=25&offset='+pageParam+'&categories='+filters.join(',')),
     getNextPageParam:(last,_,offset)=>last.rows.length&&last.total>offset+last.rows.length?offset+last.rows.length:undefined
   })
@@ -144,33 +148,48 @@ export default function Gym({selected,clear}:{selected?:number;clear:()=>void}){
   function reset(){clear();select(undefined);filter([])}
   const add=()=>edit({kind:'workout'})
   useEffect(()=>{
+    if(calendar)return
     document.addEventListener('new-workout',add)
     return ()=>document.removeEventListener('new-workout',add)
-  },[])
+  },[calendar])
   const query=id?single:list
+  const controls=<>
+    <button className={filters.length?'lit':''} onClick={()=>setShow(true)}>
+      <Icon name="filter"/><span className="cut">{data.workout_categories.filter(c=>filters.includes(c.id)).map(c=>c.name).join('、')||'筛选分类'}</span>
+    </button>
+    {filters.length>0&&<button className="icon" onClick={()=>filter([])} aria-label="清空筛选"><Icon name="close"/></button>}
+  </>
+  function showCalendar(){
+    if(id&&single.data)changeMonth(single.data.training_date.slice(0,7))
+    clear()
+    select(undefined)
+    setCalendar(true)
+  }
   return <>
-    <div className="tools gymtools">
-      {id?<button onClick={reset}><Icon name="back"/>全部训练</button>:<>
-        <button className={filters.length?'lit':''} onClick={()=>setShow(true)}>
-          <Icon name="filter"/>{data.workout_categories.filter(c=>filters.includes(c.id)).map(c=>c.name).join('、')||'筛选分类'}
-        </button>
-        {filters.length>0&&<button className="icon" onClick={reset} aria-label="清空筛选"><Icon name="close"/></button>}
-      </>}
-      <div className="push"/>
-      {!mobile&&<button className="primary" onClick={add}><Icon name="plus"/>新建训练</button>}
-    </div>
-    <div className="scroll gymview" key={id||filters.join(',')}>
-      {rows.map(w=><Training key={w.id} workout={w} open={edit}/>)}
-      {query.isError?<div className="empty">{query.error.message}<button onClick={()=>void query.refetch()}>重试</button></div>:
-        query.isPending?<div className="gym-empty">加载中…</div>:!rows.length&&
-        <div className="empty"><Icon name="gym" size={34}/>
-          {filters.length?<button className="outline" onClick={reset}>无匹配动作，清空筛选</button>:
-          <><b>暂无训练明细</b><button className="outline blue" onClick={add}>添加第一次训练</button></>}
-        </div>}
-      {!id&&list.hasNextPage&&<button className="table-next" disabled={list.isFetching} onClick={()=>void list.fetchNextPage()}>加载更多训练</button>}
-    </div>
+    <div className="tabs gym-tabs"><div className="tabscroll">
+      <button className={calendar?'':'current'} aria-pressed={!calendar} onClick={()=>setCalendar(false)}><Icon name="table"/>表格</button>
+      <button className={calendar?'current':''} aria-pressed={calendar} onClick={showCalendar}><Icon name="date"/>月历</button>
+    </div></div>
+    {calendar?<WorkoutCalendar month={month??data.today.slice(0,7)} changeMonth={changeMonth}
+      controls={controls} filters={filters} openTable={id=>{select(id);setCalendar(false)}}/>:<>
+      <div className="tools gymtools">
+        {id?<button onClick={reset}><Icon name="back"/>全部训练</button>:controls}
+        <div className="push"/>
+        {!mobile&&<button className="primary" onClick={add}><Icon name="plus"/>新建训练</button>}
+      </div>
+      <div className="scroll gymview" key={id||filters.join(',')}>
+        {rows.map(w=><Training key={w.id} workout={w} open={edit}/>)}
+        {query.isError?<div className="empty">{query.error.message}<button onClick={()=>void query.refetch()}>重试</button></div>:
+          query.isPending?<div className="gym-empty">加载中…</div>:!rows.length&&
+          <div className="empty"><Icon name="gym" size={34}/>
+            {filters.length?<button className="outline" onClick={reset}>无匹配动作，清空筛选</button>:
+            <><b>暂无训练明细</b><button className="outline blue" onClick={add}>添加第一次训练</button></>}
+          </div>}
+        {!id&&list.hasNextPage&&<button className="table-next" disabled={list.isFetching} onClick={()=>void list.fetchNextPage()}>加载更多训练</button>}
+      </div>
+    </>}
     {show&&<Modal title="筛选训练分类" kind="sheet" onClose={()=>setShow(false)} footer={<>
-      <button onClick={()=>{reset();setShow(false)}}>清空筛选</button><button className="primary" form="gym-filters">应用</button>
+      <button onClick={()=>{filter([]);setShow(false)}}>清空筛选</button><button className="primary" form="gym-filters">应用</button>
     </>}>
       <form id="gym-filters" onSubmit={ev=>{ev.preventDefault();filter(new FormData(ev.currentTarget).getAll('category').map(Number));setShow(false)}}>
         {data.workout_categories.map(c=><label className="checkline" key={c.id}><input type="checkbox" defaultChecked={filters.includes(c.id)} name="category" value={c.id}/>{c.name}</label>)}

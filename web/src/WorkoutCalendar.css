@@ -1,0 +1,82 @@
+.gym-tabs .tabscroll button{height:48px;gap:8px}
+.wc-bar{display:flex;align-items:center;gap:2px;padding:0 24px;min-height:68px;flex:none}
+.wc-month{font-size:18px;letter-spacing:.1px;margin-right:12px}
+.wc-bar .icon{color:#3c4655;width:28px;height:30px}
+.wc-bar .outline{margin-left:6px;padding:4px 12px;font-size:13px}
+.wc-summary{border-left:1px solid var(--line);margin-left:15px;padding-left:16px;line-height:16px;font-size:13px;color:#697180}
+.wc-summary b{margin:0 4px;color:#202b38;font-size:14px}
+.wc-filters{display:flex;align-items:center;margin-left:auto;color:#46505d;max-width:42%;min-width:0}
+.wc-filters button{min-width:0}
+.wc-filters .icon{flex:none}
+.wc-scroll{margin:0 24px 24px;--week-head:38px}
+.wc-grid{display:grid;min-height:100%;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #dfe3e9;border-radius:9px;overflow:hidden}
+.wc-week{background:#f7f8fa;display:flex;align-items:center;justify-content:center;font-size:13px;color:#555e6b;font-weight:500}
+.wc-day{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:10px;background:white;border-radius:0;border-top:1px solid #e3e6ec;padding:12px 13px 8px;position:relative;min-width:0;min-height:90px;white-space:normal;text-align:left}
+.wc-grid>:not(:nth-child(7n)){border-right:1px solid #e3e6ec}
+.wc-day:is(:nth-child(7n),:nth-child(7n-1)){background:#fbfcfe}
+.wc-week:is(:nth-child(7n),:nth-child(7n-1)){color:#858c98}
+.wc-grid .wc-day.wc-other{background:#f8f9fb;color:#b3bac6}
+button.wc-day:hover:not(:disabled){background:#f4f8ff}
+.wc-grid .wc-day.wc-today{background:#f3f7ff}
+.wc-today:after{position:absolute;content:"";inset:0;pointer-events:none;box-shadow:inset 0 0 0 1.5px #6091fa;border-radius:5px}
+.wc-top{display:flex;justify-content:space-between;align-items:center;height:26px}
+.wc-number{display:flex;align-items:center;justify-content:center;font:500 16px/26px "Segoe UI",sans-serif;min-width:26px;margin-left:-4px;height:26px}
+.wc-today .wc-number{background:#3370fa;border-radius:50%;color:white;font-weight:600}
+.wc-tick{display:flex;align-items:center;justify-content:center;background:#1bb38d;color:white;width:17px;height:17px;border-radius:50%;flex:none}
+.wc-tick svg{stroke-width:3.1}
+.wc-parts{display:flex;flex-wrap:wrap;gap:5px;align-content:start;align-items:center}
+.wc-part{font-size:13px;border-radius:5px;line-height:23px;padding:0 9px;display:inline-block;font-weight:500;background:#edf0f4;overflow-wrap:anywhere}
+.wc-part[data-part="练背"]{background:#e4eeff;color:#245ecb}
+.wc-part[data-part="练胸"]{background:#ffe6de;color:#bd4a31}
+.wc-part[data-part="练肩"]{background:#efe7ff;color:#7142bd}
+.wc-part[data-part="练手臂"]{background:#ffe7f1;color:#ae366d}
+.wc-part[data-part="练核心"]{background:#dff4f7;color:#0d7984}
+.wc-part[data-part="练下肢"]{background:#e1f5e9;color:#13774d}
+.wc-part[data-part="有氧训练"]{background:#fff0cc;color:#985f02}
+.wc-detail-date{font-size:17px;gap:8px}
+.wc-session{overflow-wrap:anywhere}
+.wc-session+.wc-session{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.wc-session p{font-size:13px;color:#697080;margin:8px 0 14px;white-space:pre-wrap}
+.wc-session h4{margin:22px 0 4px;font-size:13px;color:#737b87;font-weight:500}
+.wc-exercise{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid #ebedf1;gap:10px}
+.wc-exercise small{font-size:13px;color:#606a7b;text-align:right;max-width:60%}
+.wc-session button{margin-top:20px}
+@media(max-width:1150px){
+  .wc-day{padding:9px 8px;gap:6px}
+  .wc-part{padding:0 6px}
+}
+@media(max-height:820px){
+  .wc-day{padding-top:7px;gap:6px;min-height:76px}
+  .wc-bar{min-height:56px}
+  .wc-scroll{margin-bottom:16px}
+}
+@media(max-width:920px){
+  .wc-bar{padding:0 12px}
+  .wc-filters{max-width:31%}
+  .wc-scroll{margin:0 10px 14px}
+  .wc-day{padding:8px 5px;gap:6px}
+  .wc-day .wc-part{font-size:12px;line-height:20px;padding:0 5px}
+}
+@media(max-width:720px){
+  .gym-tabs .tabscroll button{height:43px}
+  .wc-bar{display:grid;grid-template-columns:auto 34px 34px auto 1fr;gap:2px;padding:6px 12px 7px}
+  .wc-month{font-size:16px;margin-right:2px}
+  .wc-bar .icon{width:34px;height:36px}
+  .wc-bar .outline{margin-left:4px;padding:4px 9px}
+  .wc-summary{grid-column:1/5;grid-row:2;border:0;margin:0;padding:0;font-size:12px}
+  .wc-filters{grid-row:1/3;grid-column:5;max-width:100%;align-self:start;min-height:36px;justify-content:flex-end}
+  .wc-filters button{padding:6px 3px;font-size:13px;gap:4px}
+  .wc-scroll{margin:0 6px max(9px,env(safe-area-inset-bottom));--week-head:32px}
+  .wc-day{min-height:78px;padding:6px 3px;gap:5px}
+  .wc-top{height:21px}
+  .wc-number{min-width:21px;height:21px;font-size:14px;margin-left:0}
+  .wc-day .wc-tick{width:13px;height:13px}
+  .wc-day .wc-tick svg{width:10px}
+  .wc-day .wc-parts{justify-content:center;gap:3px}
+  .wc-day .wc-part{font-size:11px;line-height:18px;padding:0 4px}
+}
+@media(max-width:370px){
+  .wc-day{padding-inline:2px}
+  .wc-day .wc-tick{width:11px;height:11px}
+  .wc-filters{grid-row:2;grid-column:3/6}
+}

@@ -238,3 +238,31 @@ func TestSavedViews(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestWorkoutMonth(t *testing.T) {
+	f := setup(t)
+	f.bind("workout", 1)
+	for _, date := range []string{"2024-01-31", "2024-02-01", "2024-02-29", "2024-02-29", "2024-03-01", "2024-02-15"} {
+		f.call("POST", "workouts", fmt.Sprintf(`{"training_date":"%s"}`, date), 200)
+	}
+	f.call("POST", "workouts/3/exercises", `{"category_id":1,"name":"动作"}`, 200)
+	f.call("DELETE", "workouts/6", "", 200)
+	f.call("PATCH", "items/3", `{"completed":false}`, 200)
+	month := f.get("workouts?month=2024-02&limit=2")
+	rows := month["rows"].([]any)
+	if month["total"] != 3.0 || len(rows) != 2 || rows[1].(map[string]any)["training_date"] != "2024-02-29" {
+		t.Fatal(month)
+	}
+	if page := f.get("workouts?month=2024-02&offset=2"); page["rows"].([]any)[0].(map[string]any)["training_date"] != "2024-02-01" {
+		t.Fatal(page)
+	}
+	if page := f.get("workouts?month=2024-02&categories=1"); page["total"] != 1.0 {
+		t.Fatal(page)
+	}
+	if page := f.get("workouts?month=2025-02"); page["total"] != 0.0 {
+		t.Fatal(page)
+	}
+	for _, month := range []string{"2024-1", "2024-13", "0000-02", "2024-08-01"} {
+		f.call("GET", "workouts?month="+month, "", 422)
+	}
+}

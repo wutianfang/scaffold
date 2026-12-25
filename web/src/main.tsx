@@ -30,6 +30,7 @@ function App(){
   const [collapsed,setCollapsed]=useState(false)
   const [nav,setNav]=useState(false)
   const [folders,setFolders]=useState<string[]>([])
+  const [gymCalendar,setGymCalendar]=useState(false)
   const [workout,target]=useState<number>()
   const [notice,setNotice]=useState<{message:string;undo?:()=>void}>()
   const timer=useRef<number>(0)
@@ -73,7 +74,7 @@ function App(){
     {error?<><b>无法读取数据</b><button className="outline" onClick={()=>void refetch()}>重试</button></>:'正在加载…'}
   </div></div>
   const go=(id:Page)=>{location.hash=id;setPage(id);setNav(false)}
-  const openWorkout=(id:number)=>{target(id);go('gym')}
+  const openWorkout=(id:number)=>{setGymCalendar(false);target(id);go('gym')}
   const toggle=()=>mobile?setNav(!nav):setCollapsed(!collapsed)
   return <AppContext.Provider value={{data,mobile,mutate,toast,openWorkout}}>
     <div id="app" className={mobile?(nav?'nav-open':''):(collapsed?'narrow':'')}>
@@ -100,13 +101,15 @@ function App(){
           {(mobile||collapsed)&&<button className="icon" onClick={toggle} aria-label="展开导航"><Icon name="menu"/></button>}
           {mobile?<button className="mobile-title" onClick={toggle}>{titles[page]}</button>:<h1><Badge id={page}/>{titles[page]}</h1>}
           <div className="push"/>
-          {mobile?(page==='gym'?<button className="primary" onClick={()=>document.dispatchEvent(new Event('new-workout'))}><Icon name="plus"/>训练</button>:
-            (page==='projects'||page==='todo')&&<button className="icon" aria-label="查找" onClick={()=>document.dispatchEvent(new Event('table-search'))}><Icon name="search"/></button>):
-            <span className="date"><Icon name="date"/>{fmt(data.today)}</span>}
+          {!mobile&&<span className="date"><Icon name="date"/>{fmt(data.today)}</span>}
+          {mobile&&page==='gym'&&!gymCalendar&&
+            <button className="primary" onClick={()=>document.dispatchEvent(new Event('new-workout'))}><Icon name="plus"/>训练</button>}
+          {mobile&&page!=='gym'&&
+            <button className="icon" aria-label="查找" onClick={()=>document.dispatchEvent(new Event('table-search'))}><Icon name="search"/></button>}
         </header>
         {error&&<button className="danger" onClick={()=>void refetch()}>刷新失败，点击重试</button>}
         {page==='todo'||page==='projects'?<Tables page={page} key={page}/>:
-          page==='gym'?<Gym selected={workout} clear={()=>target(undefined)}/>:
+          page==='gym'?<Gym calendar={gymCalendar} setCalendar={setGymCalendar} selected={workout} clear={()=>target(undefined)}/>:
           page==='stats'?<Suspense fallback={<div className="empty">加载图表…</div>}><Dashboard/></Suspense>:
           <div className="empty"><Icon name={page} size={32}/>暂未开放</div>}
       </main>

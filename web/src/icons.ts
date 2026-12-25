@@ -1,4 +1,5 @@
 export const paths: Record<string,string> = {
+ table:'M3 4h18v16H3z M3 9h18M3 14.5h18M9 9v11',
  todo:'M20 11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10 M8 11l4 4L21 5',
  projects:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
  stats:'M4 20V10h3v10zM11 20V4h3v16zM18 20v-7h3v7z',

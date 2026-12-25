@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 )
 
 func (a *api) workouts(r *http.Request) (any, error) {
@@ -24,6 +25,14 @@ func (a *api) workouts(r *http.Request) (any, error) {
 		where += " AND w.id=?"
 		args = append(args, id)
 		offset = 0
+	}
+	if month := r.URL.Query().Get("month"); !detail && month != "" {
+		start, err := time.Parse("2006-01", month)
+		if err != nil || start.Year() < 1 {
+			return nil, invalid("月份格式应为 YYYY-MM")
+		}
+		where += " AND w.training_date BETWEEN ? AND ?"
+		args = append(args, start.Format(time.DateOnly), start.AddDate(0, 1, -1).Format(time.DateOnly))
 	}
 	if filtered {
 		var ids []int64
